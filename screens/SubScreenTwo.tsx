@@ -14,6 +14,20 @@ const SubScreenTwo = () => {
     setLogs(prev => [`[${new Date().toLocaleTimeString()}] ${log}`, ...prev]);
   };
 
+  const handleFetchAllData = useCallback(async () => {
+    setLoading(true);
+    addLog('🔄 Fetching data from Room database...');
+    try {
+      const snapshot = await databaseDebug.fetchSnapshot();
+      setTableData(snapshot);
+      addLog('✅ Data fetched successfully.');
+    } catch (e) {
+      addLog(`❌ Failed to fetch data: ${e}`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const handleInitialize = useCallback(async () => {
     try {
       addLog('🚀 Opening Room database...');
@@ -39,20 +53,6 @@ const SubScreenTwo = () => {
       });
     } catch (e) {
       addLog(`❌ Failed to drop tables: ${e}`);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const handleFetchAllData = useCallback(async () => {
-    setLoading(true);
-    addLog('🔄 Fetching data from Room database...');
-    try {
-      const snapshot = await databaseDebug.fetchSnapshot();
-      setTableData(snapshot);
-      addLog('✅ Data fetched successfully.');
-    } catch (e) {
-      addLog(`❌ Failed to fetch data: ${e}`);
     } finally {
       setLoading(false);
     }
@@ -86,13 +86,14 @@ const SubScreenTwo = () => {
 
       <ScrollView style={styles.dataContainer} contentContainerStyle={{ paddingBottom: 20 }}>
         {TABLE_NAMES.map(tableName => {
-          const data = tableData?.[tableName] ?? [];
+          const rows = tableData?.[tableName] ?? [];
+          const data = (rows as unknown) as Array<Record<string, unknown>>;
           const headers = data.length > 0 ? Object.keys(data[0]) : [];
 
           return (
             <View key={tableName} style={styles.tableContainer}>
-              <Text style={styles.tableTitle}>{tableName} ({data?.length || 0})</Text>
-              {data && data.length > 0 ? (
+              <Text style={styles.tableTitle}>{tableName} ({rows?.length || 0})</Text>
+              {rows && rows.length > 0 ? (
                 <ScrollView horizontal>
                   <View>
                     {/* Header Row */}

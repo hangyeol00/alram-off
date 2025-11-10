@@ -17,6 +17,8 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.alarm_project.MainActivity
 import android.util.Log
+import java.util.ArrayList
+import java.util.Locale
 
 class AlarmService : Service() {
     private var currentSpec: AlarmSpec? = null
@@ -62,7 +64,7 @@ class AlarmService : Service() {
 
         if (shouldLaunchFullScreen) {
             Log.d("AlarmService", "launching full screen alarm activity")
-            launchAlarmActivity(spec.id)
+            launchAlarmActivity(spec)
         }
     }
 
@@ -213,19 +215,40 @@ class AlarmService : Service() {
         return !lockState.isScreenOn || lockState.isKeyguardLocked
     }
 
-    private fun buildAlarmActivityIntent(id: String): Intent {
-        return Intent(this, AlarmActivity::class.java).apply {
+    private fun buildAlarmActivityIntent(spec: AlarmSpec): Intent {
+        val target = when (spec.policy.mode) {
+            AlarmMode.MATH,
+            AlarmMode.SHAKE,
+            AlarmMode.PUZZLE -> AlarmChallengeActivity::class.java
+            else -> AlarmActivity::class.java
+        }
+        val policyPayload = spec.metadata?.get("policy_payload") ?: spec.payload?.get("policy_payload")
+        return Intent(this, target).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("alarm_id", id)
+            putExtra("alarm_id", spec.id)
+            putExtra("policy_mode", spec.policy.mode.name.lowercase(Locale.US))
+            policyPayload?.let { putExtra("policy_payload", it) }
+            spec.policy.snoozeMinutes?.let { minutes ->
+                putIntegerArrayListExtra("policy_snooze_minutes", ArrayList(minutes))
+            }
         }
     }
 
-    private fun launchAlarmActivity(id: String) {
-        val intent = buildAlarmActivityIntent(id)
+    private fun launchAlarmActivity(spec: AlarmSpec) {
+        val intent = buildAlarmActivityIntent(spec)
         val resolveInfo = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         if (resolveInfo != null) {
             startActivity(intent)
             Log.d("AlarmService", "startActivity!!")
+            if (spec.policy.mode == AlarmMode.MATH ||
+                spec.policy.mode == AlarmMode.SHAKE ||
+                spec.policy.mode == AlarmMode.PUZZLE
+            ) {
+                if (isForeground) {
+                    stopForeground(false)
+                    isForeground = false
+                }
+            }
         }
     }
 

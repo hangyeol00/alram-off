@@ -44,23 +44,41 @@ const buildAlarmSpec = (alarm: AlarmItem, nextFireAt: number): AlarmSpec => {
       ? (alarm.policyPayload as Partial<AlarmSpec["policy"]>)
       : {};
 
+  const policyMode = alarm.policyMode ?? "normal";
+  let policyPayloadJson: string | null = null;
+  if (alarm.policyPayload && typeof alarm.policyPayload === "object") {
+    try {
+      policyPayloadJson = JSON.stringify(alarm.policyPayload);
+    } catch (error) {
+      console.warn("[AlarmService] Failed to stringify policy payload", error);
+    }
+  }
+
+  const payload: Record<string, string> = { policy_mode: policyMode };
+  if (policyPayloadJson) {
+    payload.policy_payload = policyPayloadJson;
+  }
+
   return {
     id: alarm.id,
     fireAt: nextFireAt,
     policy: {
-      mode: alarm.policyMode ?? "normal",
+      mode: policyMode,
       ...policyExtras,
     },
     label: alarm.label || undefined,
     allowWhileIdle: true,
     channel: "alarms",
+    payload,
     metadata: {
       localTime: `${String(alarm.hour).padStart(2, "0")}:${String(alarm.minute).padStart(2, "0")}`,
       repeatDays: alarm.repeatDays.join(","),
       skipHolidays: String(alarm.skipHolidays),
       sound: alarm.sound,
       vibrate: String(alarm.vibrate),
-      policyMode: alarm.policyMode ?? "normal",
+      policyMode,
+      policy_mode: policyMode,
+      ...(policyPayloadJson ? { policy_payload: policyPayloadJson } : {}),
     },
   };
 };

@@ -1,4 +1,4 @@
-export type AlarmMode = "normal" | "shake" | "math";
+export type AlarmMode = "normal" | "shake" | "math" | "puzzle";
 
 export type LocationRequirement = "home-in" | "home-out" | "any";
 
@@ -9,6 +9,7 @@ export type Policy = {
   snoozeMinutes?: number[];
   requireLocation?: LocationRequirement;
   volume?: number;
+  [key: string]: unknown;
 };
 
 export type AlarmSpec = {

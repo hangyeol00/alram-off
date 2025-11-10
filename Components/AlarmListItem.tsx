@@ -39,6 +39,35 @@ const AlarmListItem: React.FC<Props> = ({
     return `매주 ${alarm.repeatDays.map(day => WEEK_LABELS[day]).join(" ")}`;
   }, [alarm.repeatDays]);
 
+  const missionLabel = useMemo(() => {
+    const mode = alarm.policyMode ?? "normal";
+    if (mode === "normal") {
+      return "미션: 없음";
+    }
+
+    if (mode === "math") {
+      return "미션: 수식";
+    }
+
+    if (mode === "shake") {
+      return "미션: 흔들기";
+    }
+
+    if (mode === "puzzle") {
+      const payload = alarm.policyPayload && typeof alarm.policyPayload === "object" ? (alarm.policyPayload as Record<string, unknown>) : null;
+      const size =
+        typeof payload?.size === "number" && Number.isFinite(payload.size) ? Math.round(payload.size) : null;
+      const difficulty = payload?.difficulty === "easy" || payload?.difficulty === "medium" || payload?.difficulty === "hard" ? payload.difficulty : null;
+      const difficultyLabel =
+        difficulty === "easy" ? "쉬움" : difficulty === "hard" ? "어려움" : difficulty === "medium" ? "보통" : null;
+      const sizeLabel = size ? `${size}x${size}` : null;
+      const parts = ["폴리오미노", sizeLabel, difficultyLabel?.concat(" 난이도")].filter(Boolean).join(" · ");
+      return `미션: ${parts}`;
+    }
+
+    return "미션: 사용자 정의";
+  }, [alarm.policyMode, alarm.policyPayload]);
+
   const displayHour = dayjs().hour(alarm.hour).minute(alarm.minute);
   const formattedTime = displayHour.format("A hh:mm");
 
@@ -87,6 +116,7 @@ const AlarmListItem: React.FC<Props> = ({
         <Text style={styles.title}>{alarm.label || "알람"}</Text>
         <Text style={styles.meta}>{repeatLabel}</Text>
         <Text style={styles.meta}>{nextTriggerLabel}</Text>
+        <Text style={styles.meta}>{missionLabel}</Text>
       </View>
     </Pressable>
   );

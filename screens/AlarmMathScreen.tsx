@@ -4,15 +4,7 @@ import { RouteProp, useNavigation } from "@react-navigation/native";
 
 import { AlarmEngine } from "../alarm/engine";
 import type { RootStackParamList } from "../types/navigation.types";
-
-const buildSeededRandom = (seed: number | undefined) => {
-  let state = (seed ?? Date.now()) % 2147483647;
-  if (state <= 0) state += 2147483646;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return (state - 1) / 2147483646;
-  };
-};
+import { createSeededRandom } from "../utils/seededRandom";
 
 type AlarmMathScreenRoute = RouteProp<RootStackParamList, "AlarmMath">;
 
@@ -21,7 +13,7 @@ type Props = {
 };
 
 const createEquation = (seed: number | undefined) => {
-  const random = buildSeededRandom(seed);
+  const random = createSeededRandom(seed);
   const a = Math.floor(random() * 50) + 10;
   const b = Math.floor(random() * 50) + 10;
   const operator = random() > 0.5 ? "-" : "+";

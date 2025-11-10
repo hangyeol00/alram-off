@@ -14,7 +14,8 @@ import kotlinx.serialization.modules.subclass
 enum class AlarmMode {
     @SerialName("normal") NORMAL,
     @SerialName("shake") SHAKE,
-    @SerialName("math") MATH
+    @SerialName("math") MATH,
+    @SerialName("puzzle") PUZZLE,
 }
 
 @Serializable

@@ -13,13 +13,20 @@ const buildDueTime = (formData: ScheduleTodoFormData): string | null => {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 };
 
+const normalizeRepeatType = (value: string | null): 'weekly' | 'monthly' | null => {
+  if (value === 'weekly' || value === 'monthly') {
+    return value;
+  }
+  return null;
+};
+
 const mapNativeToSchedule = (row: TodoNative): ScheduleTodo => ({
   id: row.id != null ? Number(row.id) : 0,
   title: row.title,
   dueDate: row.due_date,
   dueTime: row.due_time,
   isRepeating: row.is_repeating,
-  repeatType: row.repeat_type,
+  repeatType: normalizeRepeatType(row.repeat_type),
   repeatWeekdays: decodeWeekdays(row.repeat_weekday),
   repeatDayOfMonth: row.repeat_day_of_month,
   ddayId: row.dday_id != null ? Number(row.dday_id) : null,
@@ -32,7 +39,9 @@ const buildMutationPayload = (
   targetDate: string,
   existing?: ScheduleTodo,
 ): TodoMutationPayload => {
-  const repeatType = formData.isRepeatSectionVisible ? formData.repeatType : null;
+  const repeatType: 'weekly' | 'monthly' | null = formData.isRepeatSectionVisible
+    ? formData.repeatType
+    : null;
   const repeatWeekdays =
     repeatType === 'weekly' ? [...formData.selectedWeekdays] : [];
   const repeatDayOfMonth =

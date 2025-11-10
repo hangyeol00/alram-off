@@ -12,6 +12,8 @@ class AlarmEnginePackage : ReactPackage {
             PermissionModule(reactContext),
             RingtonePickerModule(reactContext),
             LocalDatabaseModule(reactContext),
+            AlarmChallengeBridge(reactContext),
+            AlarmShakeModule(reactContext),
         )
 
     override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()

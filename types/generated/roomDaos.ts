@@ -51,19 +51,19 @@ export interface AlarmSetDaoContract {
 // Source: android/app/src/main/java/com/alarm_project/alarm/data/local/dao/DDayDao.kt
 export interface DDayDaoContract {
   // @Query("SELECT * FROM Dday ORDER BY target_date ASC")
-  observeAll(): RoomFlow<RoomEntities.DDayEntity[]>;
+  observeAll(): RoomFlow<RoomEntities.DdayEntity[]>;
   // @Query("SELECT * FROM Dday WHERE id = :id LIMIT 1")
-  findById(id: number): Promise<RoomEntities.DDayEntity | null>;
+  findById(id: number): Promise<RoomEntities.DdayEntity | null>;
   // @Insert(onConflict = OnConflictStrategy.REPLACE)
-  upsert(entity: RoomEntities.DDayEntity): Promise<number>;
+  upsert(entity: RoomEntities.DdayEntity): Promise<number>;
   // @Update
-  update(entity: RoomEntities.DDayEntity): Promise<void>;
+  update(entity: RoomEntities.DdayEntity): Promise<void>;
   // @Delete
-  delete(entity: RoomEntities.DDayEntity): Promise<void>;
+  delete(entity: RoomEntities.DdayEntity): Promise<void>;
   // @Query("DELETE FROM Dday WHERE id = :id")
   deleteById(id: number): Promise<void>;
   // @Query("SELECT * FROM Dday ORDER BY id ASC")
-  getAll(): Promise<RoomEntities.DDayEntity[]>;
+  getAll(): Promise<RoomEntities.DdayEntity[]>;
 }
 
 // Source: android/app/src/main/java/com/alarm_project/alarm/data/local/dao/TodoDao.kt

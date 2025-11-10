@@ -11,6 +11,8 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.alarm_project.R
+import java.util.ArrayList
+import java.util.Locale
 
 object AlarmNotifications {
     fun ensureChannels(context: Context) {
@@ -51,9 +53,21 @@ object AlarmNotifications {
         channelOverride: AlarmChannel? = null
     ): Notification {
         ensureChannels(context)
-        val alarmActivityIntent = Intent(context, AlarmActivity::class.java).apply {
+        val isChallengeMode = when (spec.policy.mode) {
+            AlarmMode.MATH, AlarmMode.SHAKE, AlarmMode.PUZZLE -> true
+            else -> false
+        }
+
+        val targetActivity = if (isChallengeMode) AlarmChallengeActivity::class.java else AlarmActivity::class.java
+        val alarmActivityIntent = Intent(context, targetActivity).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("alarm_id", spec.id)
+            putExtra("policy_mode", spec.policy.mode.name.lowercase(Locale.US))
+            val policyPayload = spec.metadata?.get("policy_payload") ?: spec.payload?.get("policy_payload")
+            policyPayload?.let { putExtra("policy_payload", it) }
+            spec.policy.snoozeMinutes?.let { minutes ->
+                putIntegerArrayListExtra("policy_snooze_minutes", ArrayList(minutes))
+            }
         }
 
         val alarmActivityPendingIntent = PendingIntent.getActivity(
@@ -107,9 +121,10 @@ object AlarmNotifications {
 
         if (isRinging) {
             builder.setPriority(NotificationCompat.PRIORITY_MAX)
-            builder.setFullScreenIntent(alarmActivityPendingIntent, fullScreen)
+            val allowFullScreen = fullScreen && !isChallengeMode
+            builder.setFullScreenIntent(alarmActivityPendingIntent, allowFullScreen)
             builder.setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-            if (!fullScreen) {
+            if (!allowFullScreen) {
                 val remoteViews = RemoteViews(context.packageName, R.layout.notification_alarm_heads_up).apply {
                     val title = spec.label ?: context.getString(R.string.alarm_notification_heads_up_title)
                     setTextViewText(R.id.alarm_heads_up_title, title)
